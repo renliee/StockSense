@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StockSense — History</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container-main">
+
+    <h1 class="brand">StockSense<span class="dot">.</span></h1>
+    <p class="tagline">Inventory intelligence for retail demand forecasting</p>
+
+    <nav>
+      <a href="index.html">Overview</a>
+      <a href="predict.html">Predict</a>
+      <a href="results.html" class="nav-active">History</a>
+    </nav>
+
+    <h2 class="section-title">Prediction History</h2>
+    <p style="color: var(--text-soft); font-size: 14px; margin: 0 0 18px 0;">
+      Tersimpan di browser (localStorage). Maksimum 50 entri terakhir.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Store</th>
+          <th>Category</th>
+          <th>Inventory</th>
+          <th>Ordered</th>
+          <th>Price</th>
+          <th>Discount</th>
+          <th>Holiday</th>
+          <th>Predicted</th>
+          <th>Days Cover</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="table"></tbody>
+    </table>
+
+    <button class="btn-secondary danger" onclick="clearHistory()">Clear History</button>
+
+  </main>
+
+  <script src="script.js"></script>
+  <script>loadHistory();</script>
+</body>
+</html>

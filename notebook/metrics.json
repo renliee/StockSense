@@ -1,0 +1,114 @@
+{
+  "split_date": "2023-08-01",
+  "train_rows": 56300,
+  "test_rows": 15400,
+  "best_xgb_params": {
+    "subsample": 0.9,
+    "reg_lambda": 1.0,
+    "n_estimators": 800,
+    "min_child_weight": 5,
+    "max_depth": 4,
+    "learning_rate": 0.03,
+    "colsample_bytree": 1.0
+  },
+  "regression_results": [
+    {
+      "model": "Naive (lag-1)",
+      "rmse": 153.895408908508,
+      "mae": 120.14116883116883,
+      "mape": 3.629435006755029,
+      "r2": -1.017450466248743
+    },
+    {
+      "model": "Seasonal Naive (lag-7)",
+      "rmse": 152.45212043777556,
+      "mae": 118.79422077922078,
+      "mape": 3.5752770394381366,
+      "r2": -0.9797871048820688
+    },
+    {
+      "model": "Linear Regression",
+      "rmse": 8.69341896019145,
+      "mae": 7.519778708184766,
+      "mape": 0.22623872892238744,
+      "r2": 0.9935622697881199
+    },
+    {
+      "model": "XGBoost (tuned)",
+      "rmse": 8.48220443359052,
+      "mae": 7.262901782989502,
+      "mape": 0.19577260122893198,
+      "r2": 0.99387127161026
+    }
+  ],
+  "classification": {
+    "accuracy": 0.9211688311688312,
+    "macro_f1": 0.9209629987515134,
+    "confusion_matrix": [
+      [
+        3520,
+        342,
+        0
+      ],
+      [
+        281,
+        7153,
+        277
+      ],
+      [
+        0,
+        314,
+        3513
+      ]
+    ],
+    "labels": [
+      "Understock",
+      "Balance",
+      "Overstock"
+    ],
+    "per_class": {
+      "Understock": {
+        "precision": 0.9260720862930808,
+        "recall": 0.9114448472294148,
+        "f1-score": 0.9187002479446692,
+        "support": 3862.0
+      },
+      "Balance": {
+        "precision": 0.9159943654757331,
+        "recall": 0.9276358448969005,
+        "f1-score": 0.9217783505154639,
+        "support": 7711.0
+      },
+      "Overstock": {
+        "precision": 0.9269129287598945,
+        "recall": 0.91795139796185,
+        "f1-score": 0.9224103977944073,
+        "support": 3827.0
+      }
+    }
+  },
+  "thresholds": {
+    "low": 1.335969465648855,
+    "high": 4.055555555555555
+  },
+  "feature_importance_top10": {
+    "Demand Forecast": 0.9968451857566833,
+    "Inventory Level": 0.0005125538446009159,
+    "year": 0.00011928629828616977,
+    "units_sold_roll_mean_14": 0.00011927229934372008,
+    "Category_enc": 0.00011887065920745954,
+    "units_sold_lag_14": 0.00011750934208976105,
+    "price_vs_competitor": 0.00011626417835941538,
+    "units_sold_lag_1": 0.00011575230018934235,
+    "Region_enc": 0.00011543254368007183,
+    "Weather Condition_enc": 0.0001144151683547534
+  },
+  "data_quality_check": {
+    "demand_forecast_correlation": 0.9968530435356879,
+    "with_df_accuracy": 0.9211688311688312,
+    "without_df_accuracy": 0.5007792207792208,
+    "constant_mean_accuracy": 0.4242207792207792,
+    "majority_class_accuracy": 0.5007142857142857,
+    "oracle_accuracy": 1.0
+  }
+}

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StockSense</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container-main">
+
+    <h1 class="brand">StockSense<span class="dot">.</span></h1>
+    <p class="tagline">Inventory intelligence for retail demand forecasting</p>
+
+    <nav>
+      <a href="index.html" class="nav-active">Overview</a>
+      <a href="predict.html">Predict</a>
+      <a href="results.html">History</a>
+    </nav>
+
+    <section class="hero">
+      <p class="hero-headline">
+        XGBoost forecasts retail demand with <em>R² of 0.994</em>,
+        classifying stock status at 92% accuracy across three categories.
+      </p>
+      <div class="hero-metrics" id="hero-metrics">
+        <div class="hero-metric">
+          <div class="label">RMSE</div>
+          <div class="value">-</div>
+          <div class="sub">Lower is better</div>
+        </div>
+        <div class="hero-metric">
+          <div class="label">R²</div>
+          <div class="value">-</div>
+          <div class="sub">Variance explained</div>
+        </div>
+        <div class="hero-metric">
+          <div class="label">Classification</div>
+          <div class="value">-</div>
+          <div class="sub">Three-class accuracy</div>
+        </div>
+      </div>
+    </section>
+
+    <h2 class="section-title">About</h2>
+    <div class="block">
+      <p>
+        Sistem ini memprediksi permintaan harian per produk per toko menggunakan
+        XGBoost, lalu mengubah hasilnya menjadi status stok (Understock, Balance,
+        Overstock) berdasarkan rasio <strong>days of cover</strong>.
+      </p>
+      <p>
+        Model dilatih pada 73.100 baris data inventaris ritel dari 5 toko dan
+        20 produk selama 2022 hingga 2023. Train-test split dilakukan berbasis
+        waktu dengan cutoff 1 Agustus 2023 untuk menghindari kebocoran temporal.
+      </p>
+      <p>
+        Threshold klasifikasi diturunkan dari distribusi days-of-cover pada
+        training data (kuantil 25 dan 75), bukan hardcoded, sehingga sesuai
+        dengan karakteristik dataset.
+      </p>
+    </div>
+
+    <h2 class="section-title">Model Comparison</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>RMSE</th>
+          <th>MAE</th>
+          <th>R²</th>
+        </tr>
+      </thead>
+      <tbody id="comparison-body">
+        <tr><td colspan="4" style="text-align:center; color:var(--text-mute);">Loading...</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="section-title">Data Quality Finding</h2>
+    <div class="dq-section">
+      <p style="color: var(--text-soft); margin: 0 0 18px 0; font-size: 14px;">
+        Untuk memverifikasi reliabilitas fitur, kami uji akurasi klasifikasi
+        dengan dan tanpa <em>Demand Forecast</em> sebagai fitur input. Hasilnya
+        mengkonfirmasi karakteristik dataset:
+      </p>
+      <div id="dq-bars"></div>
+      <p style="color: var(--text-soft); margin: 16px 0 0 0; font-size: 13px; padding-top: 14px; border-top: 1px solid var(--border-soft);">
+        Tanpa <em>Demand Forecast</em>, akurasi turun ke level baseline majority class,
+        menunjukkan bahwa fitur lain di dataset ini tidak membawa sinyal independen
+        yang cukup. Temuan ini mendokumentasikan batas teoretis model untuk dataset
+        sintetis Kaggle yang digunakan.
+      </p>
+    </div>
+
+  </main>
+
+  <script>
+    async function loadMetrics() {
+      try {
+        const res = await fetch("metrics.json");
+        if (!res.ok) throw new Error("metrics.json not found");
+        const data = await res.json();
+        renderHero(data);
+        renderComparison(data);
+        renderDataQuality(data);
+      } catch (err) {
+        console.log("Could not load metrics:", err.message);
+      }
+    }
+
+    function renderHero(data) {
+      const xgb = data.regression_results.find(r => r.model.includes("XGBoost"));
+      const acc = data.classification.accuracy;
+      const cells = document.querySelectorAll(".hero-metric .value");
+      cells[0].textContent = xgb.rmse.toFixed(2);
+      cells[1].textContent = xgb.r2.toFixed(3);
+      cells[2].textContent = (acc * 100).toFixed(2) + "%";
+    }
+
+    function renderComparison(data) {
+      const tbody = document.getElementById("comparison-body");
+      tbody.innerHTML = data.regression_results.map(r => `
+        <tr>
+          <td>${r.model}</td>
+          <td class="numeric">${r.rmse.toFixed(2)}</td>
+          <td class="numeric">${r.mae.toFixed(2)}</td>
+          <td class="numeric">${r.r2.toFixed(3)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderDataQuality(data) {
+      const dq = data.data_quality_check;
+      const oracle = dq.oracle_accuracy;
+      const withDF = dq.with_df_accuracy;
+      const withoutDF = dq.without_df_accuracy;
+      const majority = dq.majority_class_accuracy;
+      const constMean = dq.constant_mean_accuracy;
+
+      const rows = [
+        { label: "Oracle (perfect demand)", sub: "Theoretical ceiling", value: oracle, cls: "muted" },
+        { label: "XGBoost with Demand Forecast", sub: "Deployed model", value: withDF, cls: "deployed" },
+        { label: "XGBoost without Demand Forecast", sub: "Ablation test", value: withoutDF, cls: "" },
+        { label: "Majority class baseline", sub: "Always predict Balance", value: majority, cls: "muted" },
+        { label: "Constant mean prediction", sub: "Predict mean of training", value: constMean, cls: "muted" },
+      ];
+
+      const container = document.getElementById("dq-bars");
+      container.innerHTML = rows.map(r => `
+        <div class="dq-bar-row">
+          <div class="dq-label">
+            ${r.label}
+            <span class="sublabel">${r.sub}</span>
+          </div>
+          <div class="dq-bar-track">
+            <div class="dq-bar-fill ${r.cls}" style="width: ${(r.value * 100).toFixed(1)}%;"></div>
+          </div>
+          <div class="dq-value">${(r.value * 100).toFixed(2)}%</div>
+        </div>
+      `).join("");
+    }
+
+    loadMetrics();
+  </script>
+</body>
+</html>
